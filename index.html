@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Restaurant Order Desk</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="top">
+        <div class="brand">
+          <div class="logo">B</div>
+          <div>
+            <strong>Order Desk</strong
+            ><small>Restaurant supplies · Hanvika Foods</small>
+          </div>
+        </div>
+        <div class="header-right">
+          <span class="vendor-tag">● Inventory catalogue</span
+          ><button
+            class="cart-pill"
+            onclick="
+              document
+                .getElementById('cartPanel')
+                .scrollIntoView({ behavior: 'smooth' })
+            "
+          >
+            Your order <span id="headerCount">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <div class="eyebrow">Procurement made simple</div>
+          <h1>What do you need today?</h1>
+          <p>
+            Browse the inventory, add quantities and send your order directly on
+            WhatsApp.
+          </p>
+        </div>
+      </div>
+      <div class="layout">
+        <section>
+          <div class="toolbar">
+            <div class="search">
+              <input
+                id="search"
+                type="search"
+                placeholder="Search inventory..."
+                autocomplete="off"
+              />
+            </div>
+            <div class="count" id="productCount"></div>
+          </div>
+          <nav class="categories" id="categories"></nav>
+          <div id="catalogue"></div>
+        </section>
+        <aside class="cart" id="cartPanel">
+          <div class="cart-title">
+            <h2>Order summary</h2>
+            <span class="vendor-tag" id="cartBadge">0 items</span>
+          </div>
+          <div class="cart-sub">Your selected items will appear here.</div>
+          <div id="cartContents">
+            <div class="cart-empty">
+              <b>Your order is empty</b>Add products from the inventory to get
+              started.
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="field">
+            <label for="buyer">Your name / restaurant</label
+            ><input id="buyer" placeholder="e.g. Rahul / ABC Restaurant" />
+          </div>
+          <div class="field">
+            <label for="notes">Additional note (optional)</label
+            ><input
+              id="notes"
+              placeholder="Delivery timing, special instructions..."
+            />
+          </div>
+          <button class="share-order" id="sendOrder" disabled>
+            <span>↗</span> Copy & share order
+          </button>
+          <p class="hint">
+            Your order is copied to the clipboard. Paste it into any WhatsApp or
+            text-message conversation. On supported devices, a share sheet also
+            opens automatically.
+          </p>
+          <div class="notice">
+            Enter quantities in litres for oil. For ghee, Dalda, and all other
+            products, choose kilograms or grams.
+          </div>
+        </aside>
+      </div>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>

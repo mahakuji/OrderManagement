@@ -1,5 +1,4 @@
 const PRODUCTS = [
-  { category: "Flour", name: "BALAJI" },
   { category: "Flour", name: "MAIDA" },
   { category: "Flour", name: "ATTA" },
   { category: "Flour", name: "BESAN" },
@@ -93,7 +92,10 @@ let activeCategory = "All",
 const $ = (id) => document.getElementById(id);
 const quantityStep = (product) => (product.units[0] === "L" ? 1 : 5);
 const quantityOptions = (product) =>
-  Array.from({ length: 20 }, (_, index) => (index + 1) * quantityStep(product));
+  Array.from(
+    { length: 100 / quantityStep(product) },
+    (_, index) => (index + 1) * quantityStep(product),
+  );
 const escapeHtml = (value) =>
   String(value)
     .replaceAll("&", "&amp;")
@@ -136,14 +138,13 @@ function renderCatalogue() {
       ([cat, items]) =>
         `<section class="section"><div class="section-head"><h2>${cat}</h2><span>${items.length} products</span></div><div class="grid">${items.map((p) => {
           const unit = catalogueUnits[p.name] || p.units[0];
-          const step = quantityStep(p);
           const selected = cart[p.name];
           const availableUnits = p.units.includes(unit) ? p.units : [...p.units, unit];
           const quantities = quantityOptions(p);
           if (selected && !quantities.includes(selected.quantity))
             quantities.push(selected.quantity);
           quantities.sort((a, b) => a - b);
-          return `<article class="product"><div class="product-details"><div class="product-name">${p.name}</div><label class="product-unit">Unit <select aria-label="Unit for ${p.name}" data-catalogue-unit="${p.name}">${availableUnits.map((option) => `<option value="${escapeHtml(option)}" ${option === unit ? "selected" : ""}>${escapeHtml(option)}</option>`).join("")}</select></label>${selected ? `<div class="product-added">In order: ${selected.quantity} ${escapeHtml(selected.unit)}</div>` : ""}</div><div class="product-actions">${selected ? `<button class="reduce" aria-label="Remove ${step} ${escapeHtml(selected.unit)} of ${p.name}" data-reduce="${p.name}">−${step}</button>` : ""}<label class="quantity-picker">Quantity <select aria-label="Quantity for ${p.name}" data-catalogue-quantity="${p.name}"><option value="" ${selected ? "" : "selected"} disabled>Select</option>${quantities.map((quantity) => `<option value="${quantity}" ${selected?.quantity === quantity ? "selected" : ""}>${quantity}</option>`).join("")}</select></label></div></article>`;
+          return `<article class="product"><div class="product-details"><div class="product-name">${p.name}</div><label class="product-unit">Unit <select aria-label="Unit for ${p.name}" data-catalogue-unit="${p.name}">${availableUnits.map((option) => `<option value="${escapeHtml(option)}" ${option === unit ? "selected" : ""}>${escapeHtml(option)}</option>`).join("")}</select></label>${selected ? `<div class="product-added">In order: ${selected.quantity} ${escapeHtml(selected.unit)}</div>` : ""}</div><div class="product-actions"><label class="quantity-picker">Quantity <select aria-label="Quantity for ${p.name}" data-catalogue-quantity="${p.name}"><option value="" ${selected ? "" : "selected"} disabled>Select</option>${quantities.map((quantity) => `<option value="${quantity}" ${selected?.quantity === quantity ? "selected" : ""}>${quantity}</option>`).join("")}</select></label></div></article>`;
         }).join("")}</div></section>`,
     )
     .join("");
@@ -168,21 +169,6 @@ function renderCatalogue() {
           quantity: Number(select.value),
           unit: catalogueUnits[product.name] || product.units[0],
         };
-        renderCart();
-        renderCatalogue();
-      }),
-  );
-  document.querySelectorAll("[data-reduce]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        const product = productsWithUnits.find(
-          (p) => p.name === b.dataset.reduce,
-        );
-        cart[product.name].quantity = Math.max(
-          0,
-          cart[product.name].quantity - quantityStep(product),
-        );
-        if (!cart[product.name].quantity) delete cart[product.name];
         renderCart();
         renderCatalogue();
       }),

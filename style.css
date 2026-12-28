@@ -319,21 +319,6 @@ h1 {
   font-weight: 800;
   padding: 0 3px;
 }
-.reduce {
-  min-width: 34px;
-  height: 31px;
-  padding: 0 6px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: white;
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 800;
-}
-.reduce:hover {
-  border-color: #ec96aa;
-  color: var(--green);
-}
 .cart {
   background: white;
   border: 1px solid var(--line);
@@ -534,19 +519,26 @@ h1 {
   .top {
     padding: 11px 14px;
     gap: 8px;
+    align-items: center;
+    flex-wrap: nowrap;
   }
-  .brand > div:last-child {
-    min-width: 0;
+  .brand {
+    flex: 1 1 auto;
   }
-  .brand strong,
-  .brand small {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .header-right {
+    width: auto;
   }
   .cart-pill {
     padding: 9px 10px;
     white-space: nowrap;
+    font-size: 0;
+  }
+  .cart-pill::before {
+    content: "Orders";
+    font-size: 13px;
+  }
+  .cart-pill span {
+    font-size: 13px;
   }
   .vendor-tag {
     display: none;

@@ -544,15 +544,22 @@ h1 {
     display: none;
   }
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
     gap: 8px;
   }
   .product {
     padding: 11px;
     min-height: 72px;
+    align-items: stretch;
+    flex-direction: column;
   }
   .product-name {
     font-size: 12px;
+  }
+  .product-actions,
+  .quantity-picker,
+  .quantity-picker select {
+    width: 100%;
   }
   .toolbar {
     gap: 7px;

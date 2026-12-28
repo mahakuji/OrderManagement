@@ -88,8 +88,16 @@ const categories = [
   ...new Set(productsWithUnits.map((p) => p.category)),
 ];
 let activeCategory = "All",
-  cart = {};
+  cart = {},
+  catalogueUnits = {};
 const $ = (id) => document.getElementById(id);
+const quantityStep = (product) => (product.units[0] === "L" ? 1 : 5);
+const escapeHtml = (value) =>
+  String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 function renderCategories() {
   $("categories").innerHTML = categories
     .map(
@@ -124,18 +132,53 @@ function renderCatalogue() {
   $("catalogue").innerHTML = Object.entries(groups)
     .map(
       ([cat, items]) =>
-        `<section class="section"><div class="section-head"><h2>${cat}</h2><span>${items.length} products</span></div><div class="grid">${items.map((p) => `<article class="product"><div><div class="product-name">${p.name}</div><div class="product-unit">${p.units.join(" / ")}</div></div><button class="add" aria-label="Add ${p.name}" data-name="${p.name}">+</button></article>`).join("")}</div></section>`,
+        `<section class="section"><div class="section-head"><h2>${cat}</h2><span>${items.length} products</span></div><div class="grid">${items.map((p) => {
+          const unit = catalogueUnits[p.name] || p.units[0];
+          const step = quantityStep(p);
+          const selected = cart[p.name];
+          const availableUnits = p.units.includes(unit) ? p.units : [...p.units, unit];
+          return `<article class="product"><div class="product-details"><div class="product-name">${p.name}</div><label class="product-unit">Unit <select aria-label="Unit for ${p.name}" data-catalogue-unit="${p.name}">${availableUnits.map((option) => `<option value="${escapeHtml(option)}" ${option === unit ? "selected" : ""}>${escapeHtml(option)}</option>`).join("")}</select></label>${selected ? `<div class="product-added">In order: ${selected.quantity} ${escapeHtml(selected.unit)}</div>` : ""}</div><div class="product-actions">${selected ? `<button class="reduce" aria-label="Remove ${step} ${escapeHtml(selected.unit)} of ${p.name}" data-reduce="${p.name}">−${step}</button>` : ""}<button class="add" aria-label="Add ${step} ${escapeHtml(unit)} of ${p.name}" data-name="${p.name}">+${step}</button></div></article>`;
+        }).join("")}</div></section>`,
     )
     .join("");
+  document.querySelectorAll("[data-catalogue-unit]").forEach(
+    (select) =>
+      (select.onchange = () => {
+        catalogueUnits[select.dataset.catalogueUnit] = select.value;
+        if (cart[select.dataset.catalogueUnit]) {
+          cart[select.dataset.catalogueUnit].unit = select.value;
+          renderCart();
+        }
+        renderCatalogue();
+      }),
+  );
   document.querySelectorAll(".add").forEach(
     (b) =>
       (b.onclick = () => {
         const product = productsWithUnits.find(
           (p) => p.name === b.dataset.name,
         );
-        if (cart[b.dataset.name]) cart[b.dataset.name].quantity += 1;
-        else cart[b.dataset.name] = { quantity: 1, unit: product.units[0] };
+        const step = quantityStep(product);
+        const unit = catalogueUnits[product.name] || product.units[0];
+        if (cart[b.dataset.name]) cart[b.dataset.name].quantity += step;
+        else cart[b.dataset.name] = { quantity: step, unit };
         renderCart();
+        renderCatalogue();
+      }),
+  );
+  document.querySelectorAll("[data-reduce]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const product = productsWithUnits.find(
+          (p) => p.name === b.dataset.reduce,
+        );
+        cart[product.name].quantity = Math.max(
+          0,
+          cart[product.name].quantity - quantityStep(product),
+        );
+        if (!cart[product.name].quantity) delete cart[product.name];
+        renderCart();
+        renderCatalogue();
       }),
   );
 }
@@ -150,17 +193,20 @@ function renderCart() {
     return;
   }
   $("cartContents").innerHTML =
-    `<div class="cart-list">${entries.map((p) => `<div class="cart-item"><div><div class="ci-name">${p.name}</div><div class="ci-cat">${p.category}</div></div><div class="qty"><button data-action="minus" data-name="${p.name}">−</button><input aria-label="Quantity for ${p.name}" type="number" min="0.1" step="0.1" value="${cart[p.name].quantity}" data-qty="${p.name}"><select aria-label="Unit for ${p.name}" data-unit="${p.name}">${p.units.map((unit) => `<option value="${unit}" ${unit === cart[p.name].unit ? "selected" : ""}>${unit}</option>`).join("")}</select><button data-action="plus" data-name="${p.name}">+</button><button class="remove" title="Remove" data-action="remove" data-name="${p.name}">×</button></div></div>`).join("")}</div>`;
+    `<div class="cart-list">${entries.map((p) => { const step = quantityStep(p); return `<div class="cart-item"><div><div class="ci-name">${p.name}</div><div class="ci-cat">${p.category} · add in ${step}s</div></div><div class="qty"><button data-action="minus" data-name="${p.name}" aria-label="Remove ${step} from ${p.name}">−${step}</button><label class="qty-field">Qty<input aria-label="Quantity for ${p.name}" type="number" min="0.1" step="0.1" value="${cart[p.name].quantity}" data-qty="${p.name}"></label><label class="qty-field">Unit<input class="unit-input" aria-label="Unit for ${p.name}" type="text" value="${escapeHtml(cart[p.name].unit)}" data-unit="${p.name}"></label><button data-action="plus" data-name="${p.name}" aria-label="Add ${step} to ${p.name}">+${step}</button><button class="remove" title="Remove" data-action="remove" data-name="${p.name}">×</button></div></div>`; }).join("")}</div>`;
   document.querySelectorAll("[data-action]").forEach(
     (b) =>
       (b.onclick = () => {
         let n = b.dataset.name;
-        if (b.dataset.action === "plus") cart[n].quantity += 1;
+        const product = productsWithUnits.find((p) => p.name === n);
+        const step = quantityStep(product);
+        if (b.dataset.action === "plus") cart[n].quantity += step;
         if (b.dataset.action === "minus")
-          cart[n].quantity = Math.max(0, cart[n].quantity - 1);
+          cart[n].quantity = Math.max(0, cart[n].quantity - step);
         if (b.dataset.action === "remove") cart[n].quantity = 0;
         if (!cart[n].quantity) delete cart[n];
         renderCart();
+        renderCatalogue();
       }),
   );
   document.querySelectorAll("[data-qty]").forEach(
@@ -170,12 +216,16 @@ function renderCart() {
         if (v > 0) cart[i.dataset.qty].quantity = v;
         else delete cart[i.dataset.qty];
         renderCart();
+        renderCatalogue();
       }),
   );
   document.querySelectorAll("[data-unit]").forEach(
-    (select) =>
-      (select.onchange = () => {
-        cart[select.dataset.unit].unit = select.value;
+    (input) =>
+      (input.onchange = () => {
+        cart[input.dataset.unit].unit = input.value.trim() || "unit";
+        catalogueUnits[input.dataset.unit] = cart[input.dataset.unit].unit;
+        renderCart();
+        renderCatalogue();
       }),
   );
 }

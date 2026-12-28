@@ -92,6 +92,8 @@ let activeCategory = "All",
   catalogueUnits = {};
 const $ = (id) => document.getElementById(id);
 const quantityStep = (product) => (product.units[0] === "L" ? 1 : 5);
+const quantityOptions = (product) =>
+  Array.from({ length: 20 }, (_, index) => (index + 1) * quantityStep(product));
 const escapeHtml = (value) =>
   String(value)
     .replaceAll("&", "&amp;")
@@ -137,7 +139,11 @@ function renderCatalogue() {
           const step = quantityStep(p);
           const selected = cart[p.name];
           const availableUnits = p.units.includes(unit) ? p.units : [...p.units, unit];
-          return `<article class="product"><div class="product-details"><div class="product-name">${p.name}</div><label class="product-unit">Unit <select aria-label="Unit for ${p.name}" data-catalogue-unit="${p.name}">${availableUnits.map((option) => `<option value="${escapeHtml(option)}" ${option === unit ? "selected" : ""}>${escapeHtml(option)}</option>`).join("")}</select></label>${selected ? `<div class="product-added">In order: ${selected.quantity} ${escapeHtml(selected.unit)}</div>` : ""}</div><div class="product-actions">${selected ? `<button class="reduce" aria-label="Remove ${step} ${escapeHtml(selected.unit)} of ${p.name}" data-reduce="${p.name}">−${step}</button>` : ""}<button class="add" aria-label="Add ${step} ${escapeHtml(unit)} of ${p.name}" data-name="${p.name}">+${step}</button></div></article>`;
+          const quantities = quantityOptions(p);
+          if (selected && !quantities.includes(selected.quantity))
+            quantities.push(selected.quantity);
+          quantities.sort((a, b) => a - b);
+          return `<article class="product"><div class="product-details"><div class="product-name">${p.name}</div><label class="product-unit">Unit <select aria-label="Unit for ${p.name}" data-catalogue-unit="${p.name}">${availableUnits.map((option) => `<option value="${escapeHtml(option)}" ${option === unit ? "selected" : ""}>${escapeHtml(option)}</option>`).join("")}</select></label>${selected ? `<div class="product-added">In order: ${selected.quantity} ${escapeHtml(selected.unit)}</div>` : ""}</div><div class="product-actions">${selected ? `<button class="reduce" aria-label="Remove ${step} ${escapeHtml(selected.unit)} of ${p.name}" data-reduce="${p.name}">−${step}</button>` : ""}<label class="quantity-picker">Quantity <select aria-label="Quantity for ${p.name}" data-catalogue-quantity="${p.name}"><option value="" ${selected ? "" : "selected"} disabled>Select</option>${quantities.map((quantity) => `<option value="${quantity}" ${selected?.quantity === quantity ? "selected" : ""}>${quantity}</option>`).join("")}</select></label></div></article>`;
         }).join("")}</div></section>`,
     )
     .join("");
@@ -152,16 +158,16 @@ function renderCatalogue() {
         renderCatalogue();
       }),
   );
-  document.querySelectorAll(".add").forEach(
-    (b) =>
-      (b.onclick = () => {
+  document.querySelectorAll("[data-catalogue-quantity]").forEach(
+    (select) =>
+      (select.onchange = () => {
         const product = productsWithUnits.find(
-          (p) => p.name === b.dataset.name,
+          (p) => p.name === select.dataset.catalogueQuantity,
         );
-        const step = quantityStep(product);
-        const unit = catalogueUnits[product.name] || product.units[0];
-        if (cart[b.dataset.name]) cart[b.dataset.name].quantity += step;
-        else cart[b.dataset.name] = { quantity: step, unit };
+        cart[product.name] = {
+          quantity: Number(select.value),
+          unit: catalogueUnits[product.name] || product.units[0],
+        };
         renderCart();
         renderCatalogue();
       }),

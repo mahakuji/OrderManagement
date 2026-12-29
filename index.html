@@ -19,6 +19,8 @@
         <div class="header-right">
           <span class="vendor-tag">● Inventory catalogue</span
           ><button
+            id="cartButton"
+            hidden
             class="cart-pill"
             onclick="
               document
@@ -32,10 +34,20 @@
       </div>
     </header>
     <main>
+      <section class="branch-view" id="branchView">
+        <div class="branch-intro">
+          <div class="eyebrow">Choose a branch</div>
+          <h1>Where are you ordering for?</h1>
+          <p>Select a restaurant to open its product catalogue.</p>
+        </div>
+        <div class="branch-grid" id="branchGrid"></div>
+      </section>
+      <div class="app-view" id="appView" hidden>
+      <button class="back-branches" id="backBranches" type="button">← Change branch</button>
       <div class="intro">
         <div>
           <div class="eyebrow">Procurement made simple</div>
-          <h1>What do you need today?</h1>
+          <h1 id="catalogueTitle">What do you need today?</h1>
           <p>
             Browse the inventory, add quantities and send your order directly on
             WhatsApp.
@@ -98,7 +110,14 @@
           </div>
         </aside>
       </div>
+      </div>
     </main>
+    <script src="inventory/balaji-viman-nagar.js"></script>
+    <script src="inventory/balaji-wakad.js"></script>
+    <script src="inventory/balaji-amanora.js"></script>
+    <script src="inventory/pankaj-viman-nagar.js"></script>
+    <script src="inventory/maitri-viman-nagar.js"></script>
+    <script src="inventory.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

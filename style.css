@@ -114,6 +114,89 @@ main {
   margin: 30px auto;
   padding: 0 22px 50px;
 }
+.branch-view {
+  max-width: 900px;
+  margin: 46px auto;
+}
+.back-branches {
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 18px;
+  padding: 0;
+}
+.back-branches:hover {
+  text-decoration: underline;
+}
+.branch-intro {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.branch-intro h1 {
+  margin: 7px 0;
+}
+.branch-intro p {
+  color: var(--muted);
+  margin: 0;
+}
+.branch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.branch-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 112px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
+  box-shadow: 0 8px 20px #b8194410;
+  transition: 0.15s;
+}
+.branch-card:hover {
+  border-color: #ec96aa;
+  box-shadow: 0 10px 24px #b8194420;
+  transform: translateY(-2px);
+}
+.branch-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 15px;
+  background: var(--green2);
+  color: var(--green);
+  font-size: 20px;
+  font-weight: 800;
+}
+.branch-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.branch-copy strong {
+  font-size: 15px;
+}
+.branch-copy small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.branch-arrow {
+  color: var(--green);
+  font-size: 22px;
+  font-weight: 700;
+}
 .intro {
   display: flex;
   justify-content: space-between;
@@ -568,6 +651,17 @@ h1 {
     font-size: 10px;
   }
   .cart {
+    padding: 15px;
+  }
+  .branch-view {
+    margin: 28px auto;
+  }
+  .branch-grid {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+  .branch-card {
+    min-height: 88px;
     padding: 15px;
   }
   .cart-item {

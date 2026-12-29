@@ -1,94 +1,19 @@
-const PRODUCTS = [
-  { category: "Flour", name: "MAIDA" },
-  { category: "Flour", name: "ATTA" },
-  { category: "Flour", name: "BESAN" },
-  { category: "Flour", name: "RAVA BARIK" },
-  { category: "Flour", name: "ARRAROT" },
-  { category: "Flour", name: "CHUR CHUR PREMIX" },
-  { category: "Flour", name: "BHATURA PREMIX" },
-  { category: "Spices", name: "SALT/NAMAK" },
-  { category: "Spices", name: "KALA NAMAK" },
-  { category: "Spices", name: "KHADA DHANIYA" },
-  { category: "Spices", name: "HING DIBBI" },
-  { category: "Spices", name: "AMCHUR POWDER" },
-  { category: "Spices", name: "JAL JEERA" },
-  { category: "Spices", name: "AJAWINE" },
-  { category: "Spices", name: "SAUNTH POWDER" },
-  { category: "Spices", name: "ELICHI GREEN" },
-  { category: "Spices", name: "DAL CHINI" },
-  { category: "Spices", name: "BLACK ELICHI" },
-  { category: "Spices", name: "STAR FOOL" },
-  { category: "Spices", name: "TEJ PATTA" },
-  { category: "Spices", name: "PAV BHAJI MASALA" },
-  { category: "Spices", name: "CHICKEN MASALA" },
-  { category: "Spices", name: "RAI" },
-  { category: "Spices", name: "KASTURI METHI" },
-  { category: "Pulses", name: "KABULI CHANA" },
-  { category: "Pulses", name: "UDAD AKKHA" },
-  { category: "Pulses", name: "RAJMA" },
-  { category: "Pulses", name: "CHANA DAL" },
-  { category: "Pulses", name: "KALA CHANA" },
-  { category: "Pulses", name: "MATKI" },
-  { category: "Pulses", name: "TOOR DAAL(STAFF)" },
-  { category: "Oil", name: "REFIND OIL" },
-  { category: "Oil", name: "DALDA" },
-  { category: "Oil", name: "DESI GHEE" },
-  { category: "Oil", name: "GURU OIL" },
-  { category: "Oil", name: "MASTARD OIL" },
-  { category: "Grocery", name: "IMLI" },
-  { category: "Grocery", name: "GUD" },
-  { category: "Grocery", name: "SUGAR" },
-  { category: "Grocery", name: "TABLE RICE" },
-  { category: "Grocery", name: "STAFF RICE" },
-  { category: "Grocery", name: "BOONDI" },
-  { category: "Grocery", name: "COFFEE POWDER" },
-  { category: "Grocery", name: "PAPAD" },
-  { category: "Grocery", name: "NIRMA" },
-  { category: "Grocery", name: "ACHAR" },
-  { category: "Grocery", name: "ROSE RAS" },
-  { category: "Grocery", name: "ORANGE RED COLOUR" },
-  { category: "Grocery", name: "APPLE GREEN COLOUR" },
-  { category: "Grocery", name: "CHAI PATTI" },
-  { category: "Grocery", name: "YELLOW COLOUR" },
-  { category: "Grocery", name: "MEETHA SAUF" },
-  { category: "Grocery", name: "SOYA BEAN" },
-  { category: "Grocery", name: "SEV" },
-  { category: "Grocery", name: "OREO" },
-  { category: "Grocery", name: "KITKAT" },
-  { category: "Grocery", name: "BAKING POWDER" },
-  { category: "Grocery", name: "BAKING SODA" },
-  { category: "Grocery", name: "PAPAD BIG" },
-  { category: "Grocery", name: "BLACK TIL/SEASEME" },
-  { category: "Dryfruits", name: "KAJU KANI" },
-  { category: "Dryfruits", name: "BADAM" },
-  { category: "Dryfruits", name: "KAJU TUKDA" },
-  { category: "Dryfruits", name: "KAJU WHOLE" },
-  { category: "Dryfruits", name: "CHAR MAGAJ" },
-  { category: "Chinese", name: "RICE SHELLA" },
-  { category: "Chinese", name: "BLACK PEPPER POWDER" },
-  { category: "Chinese", name: "BLACK PEPPER WHOLE" },
-  { category: "Chinese", name: "WHITE PEPPER" },
-  { category: "Chinese", name: "BEDGI MIRCHI WHOLE" },
-  { category: "Chinese", name: "LAVANGI MIRCHI WHOLE" },
-  { category: "Chinese", name: "AJINO MOTO" },
-  { category: "Chinese", name: "WHITE TIL /SESSAME" },
-  { category: "Chinese", name: "RICE POWDER" },
-];
-const oilByLitre = new Set(["REFIND OIL", "GURU OIL", "MASTARD OIL"]);
-const productsWithUnits = PRODUCTS.map((product) => ({
+const branches = BRANCHES.map((branch) => ({
+  ...branch,
+}));
+const withUnits = (products) => products.map((product) => ({
   ...product,
   units:
-    product.category === "Oil" && oilByLitre.has(product.name)
+    product.category === "Oil" && OIL_BY_LITRE.has(product.name)
       ? ["L"]
       : ["kg", "g"],
 }));
-const categories = [
-  "All",
-  ...new Set(productsWithUnits.map((p) => p.category)),
-];
+let productsWithUnits = withUnits(BALAJI_VIMAN_NAGAR_PRODUCTS);
+let categories = ["All", ...new Set(productsWithUnits.map((p) => p.category))];
 let activeCategory = "All",
   cart = {},
-  catalogueUnits = {};
+  catalogueUnits = {},
+  selectedBranch = null;
 const $ = (id) => document.getElementById(id);
 const quantityStep = (product) => (product.units[0] === "L" ? 1 : 5);
 const quantityOptions = (product) =>
@@ -102,6 +27,41 @@ const escapeHtml = (value) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+function renderBranches() {
+  $("branchGrid").innerHTML = branches
+    .map(
+      (branch) =>
+        `<button class="branch-card" data-branch="${branch.id}"><span class="branch-icon">${branch.name.charAt(0)}</span><span class="branch-copy"><strong>${branch.name}</strong><small>${branch.subtitle}</small></span><span class="branch-arrow">→</span></button>`,
+    )
+    .join("");
+  document.querySelectorAll("[data-branch]").forEach(
+    (card) =>
+      (card.onclick = () => openBranch(card.dataset.branch)),
+  );
+}
+function openBranch(branchId) {
+  const branch = branches.find((item) => item.id === branchId);
+  selectedBranch = branch;
+  productsWithUnits = withUnits(branch.products);
+  categories = ["All", ...new Set(productsWithUnits.map((p) => p.category))];
+  activeCategory = "All";
+  cart = {};
+  catalogueUnits = {};
+  $("branchView").hidden = true;
+  $("appView").hidden = false;
+  $("cartButton").hidden = false;
+  $("catalogueTitle").textContent = `${branch.name} catalogue`;
+  renderCategories();
+  renderCatalogue();
+  renderCart();
+}
+$("backBranches").onclick = () => {
+  $("appView").hidden = true;
+  $("branchView").hidden = false;
+  $("cartButton").hidden = true;
+  selectedBranch = null;
+  cart = {};
+};
 function renderCategories() {
   $("categories").innerHTML = categories
     .map(
@@ -128,7 +88,7 @@ function renderCatalogue() {
   $("productCount").textContent = `${filtered.length} products`;
   if (!filtered.length) {
     $("catalogue").innerHTML =
-      '<div class="empty-results">No matching products found.</div>';
+      `<div class="empty-results"><b>${selectedBranch?.name || "This branch"} inventory is being prepared</b><br>Product details will be added here soon.</div>`;
     return;
   }
   let groups = {};
@@ -286,6 +246,4 @@ Please confirm this order. Thank you!`;
     button.innerHTML = "<span>↗</span> Copy & share order";
   }, 2500);
 };
-renderCategories();
-renderCatalogue();
-renderCart();
+renderBranches();

@@ -3,10 +3,10 @@ const branches = BRANCHES.map((branch) => ({
 }));
 const withUnits = (products) => products.map((product) => ({
   ...product,
-  units:
-    product.category === "Oil" && OIL_BY_LITRE.has(product.name)
+  units: product.units ||
+    (product.category === "Oil" && OIL_BY_LITRE.has(product.name)
       ? ["L"]
-      : ["kg", "g"],
+      : ["kg", "g"]),
 }));
 let productsWithUnits = withUnits(BALAJI_VIMAN_NAGAR_PRODUCTS);
 let categories = ["All", ...new Set(productsWithUnits.map((p) => p.category))];
@@ -15,11 +15,17 @@ let activeCategory = "All",
   catalogueUnits = {},
   selectedBranch = null;
 const $ = (id) => document.getElementById(id);
-const quantityStep = (product) => (product.units[0] === "L" ? 1 : 5);
+const quantityStep = (product) =>
+  product.quantity?.step || (product.units[0] === "L" ? 1 : 5);
 const quantityOptions = (product) =>
   Array.from(
-    { length: 100 / quantityStep(product) },
-    (_, index) => (index + 1) * quantityStep(product),
+    {
+      length:
+        ((product.quantity?.max || 100) - (product.quantity?.min || quantityStep(product))) /
+          quantityStep(product) +
+        1,
+    },
+    (_, index) => (product.quantity?.min || quantityStep(product)) + index * quantityStep(product),
   );
 const escapeHtml = (value) =>
   String(value)

@@ -1,2 +1,101 @@
-// Add Balaji Wakad products here.
-const BALAJI_WAKAD_PRODUCTS = [];
+// Balaji Wakad catalogue. Category rules are defined once; only exceptions are overrides.
+const BALAJI_WAKAD_CATEGORY_RULES = {
+  Flour: { units: "kg", quantity: { min: 1, max: 500, step: 1 } },
+  Spices: { units: "g", quantity: { min: 50, max: 5000, step: 50 } },
+  Pulses: { units: "kg", quantity: { min: 1, max: 100, step: 1 } },
+  Oil: { units: "no of pieces", quantity: { min: 1, max: 200, step: 1 } },
+  Grocery: { units: "kg", quantity: { min: 1, max: 200, step: 1 } },
+  Dryfruits: { units: "kg", quantity: { min: 1, max: 50, step: 1 } },
+};
+const BALAJI_WAKAD_UNIT_OVERRIDES = {
+  "BHATURE KA ATTA": "no of pkt",
+  "CHUR CHUR NAAN KA ATTA": "no of pkt",
+  DALDA: "L",
+  ROOHAFZA: "no of pieces",
+  "RED FOOD COLOUR": "no of pieces",
+  "GREEN FOOD COLOUR": "no of pieces",
+};
+const BALAJI_WAKAD_PRODUCT_NAMES = {
+  Flour: [
+    "MAIDA",
+    "AATA",
+    "BESAN",
+    "RAVA BARIK",
+    "RAVA MOTA",
+    "ARRAROT",
+    "CORN FLOUR",
+    "BHATURE KA ATTA",
+    "CHUR CHUR NAAN KA ATTA",
+  ],
+  Spices: [
+    "TATA NAMAK",
+    "KALA NAMAK",
+    "KHADA DHANIYA",
+    "HING POWDER",
+    "AMCHUR POWDER",
+    "JAL JEERA",
+    "AJAWAIN",
+    "JEERA",
+    "GARAM MASALA",
+    "SAUNTH POWDER",
+    "BLACK PEPPER POWDER",
+    "MEETHA SODA",
+    "ELAICHI",
+    "DAL CHINI",
+    "TEJ PATTA",
+    "BEDGI MIRCHI AKKHA",
+    "PAV BHAJI MASALA",
+    "STAR FOOL",
+    "JAVITRI",
+    "BADI ELAICHI",
+    "KASURI METHI",
+    "LAVANG",
+    "AKKHA KALI MIRCHI",
+    "AKKHA LAL MIRCHI",
+    "WHITE PEPPER POWDER",
+  ],
+  Pulses: [
+    "KABULI CHANA",
+    "UDAD DAL AKKHA",
+    "RAJMA",
+    "CHANA DAL",
+    "TABLE RICE",
+    "STAFF RICE",
+    "KALA CHANA",
+    "MATKI",
+    "TOOR DAAL/YELLOW DAL",
+  ],
+  Oil: ["KIRTI GOLD OIL", "PALM OIL", "DALDA", "MUSTARD OIL"],
+  Grocery: [
+    "IMLI",
+    "GUD /JAGGERY",
+    "SUGAR",
+    "BOONDI",
+    "COFFE POEDER 10RS",
+    "PAPAD",
+    "NIRMA",
+    "ACHAR",
+    "AKKHA SSARSON",
+    "ROOHAFZA",
+    "RED FOOD COLOUR",
+    "GREEN FOOD COLOUR",
+    "SOYABEAN",
+    "BARIK SEV",
+    "BAKING POWDER",
+    "BAKING SODA",
+  ],
+  Dryfruits: ["KAJU KANI", "KAJU", "BADAM", "KAJU TUKDA"],
+};
+const BALAJI_WAKAD_PRODUCTS = Object.entries(
+  BALAJI_WAKAD_PRODUCT_NAMES,
+).flatMap(([category, names]) =>
+  names.map((name) => {
+    const rule = BALAJI_WAKAD_CATEGORY_RULES[category];
+    return {
+      category,
+      name,
+      units: [BALAJI_WAKAD_UNIT_OVERRIDES[name] || rule.units],
+      ...(rule.quantity ? { quantity: rule.quantity } : {}),
+    };
+  }),
+);

@@ -9,13 +9,13 @@ const BRANCHES = [
   {
     id: "balaji-wakad",
     name: "Balaji Wakad",
-    subtitle: "Catalogue coming soon",
+    subtitle: "Current catalogue",
     products: BALAJI_WAKAD_PRODUCTS,
   },
   {
     id: "balaji-amanora",
     name: "Balaji Amanora",
-    subtitle: "Catalogue coming soon",
+    subtitle: "Current catalogue",
     products: BALAJI_AMANORA_PRODUCTS,
   },
   {

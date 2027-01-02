@@ -1,13 +1,15 @@
 const branches = BRANCHES.map((branch) => ({
   ...branch,
 }));
-const withUnits = (products) => products.map((product) => ({
-  ...product,
-  units: product.units ||
-    (product.category === "Oil" && OIL_BY_LITRE.has(product.name)
-      ? ["L"]
-      : ["kg", "g"]),
-}));
+const withUnits = (products) =>
+  products.map((product) => ({
+    ...product,
+    units:
+      product.units ||
+      (product.category === "Oil" && OIL_BY_LITRE.has(product.name)
+        ? ["L"]
+        : ["kg", "g"]),
+  }));
 let productsWithUnits = withUnits(BALAJI_VIMAN_NAGAR_PRODUCTS);
 let categories = ["All", ...new Set(productsWithUnits.map((p) => p.category))];
 let activeCategory = "All",
@@ -21,11 +23,14 @@ const quantityOptions = (product) =>
   Array.from(
     {
       length:
-        ((product.quantity?.max || 100) - (product.quantity?.min || quantityStep(product))) /
+        ((product.quantity?.max || 100) -
+          (product.quantity?.min || quantityStep(product))) /
           quantityStep(product) +
         1,
     },
-    (_, index) => (product.quantity?.min || quantityStep(product)) + index * quantityStep(product),
+    (_, index) =>
+      (product.quantity?.min || quantityStep(product)) +
+      index * quantityStep(product),
   );
 const escapeHtml = (value) =>
   String(value)
@@ -40,10 +45,9 @@ function renderBranches() {
         `<button class="branch-card" data-branch="${branch.id}"><span class="branch-icon">${branch.name.charAt(0)}</span><span class="branch-copy"><strong>${branch.name}</strong><small>${branch.subtitle}</small></span><span class="branch-arrow">→</span></button>`,
     )
     .join("");
-  document.querySelectorAll("[data-branch]").forEach(
-    (card) =>
-      (card.onclick = () => openBranch(card.dataset.branch)),
-  );
+  document
+    .querySelectorAll("[data-branch]")
+    .forEach((card) => (card.onclick = () => openBranch(card.dataset.branch)));
 }
 function openBranch(branchId) {
   const branch = branches.find((item) => item.id === branchId);
@@ -102,16 +106,20 @@ function renderCatalogue() {
   $("catalogue").innerHTML = Object.entries(groups)
     .map(
       ([cat, items]) =>
-        `<section class="section"><div class="section-head"><h2>${cat}</h2><span>${items.length} products</span></div><div class="grid">${items.map((p) => {
-          const unit = catalogueUnits[p.name] || p.units[0];
-          const selected = cart[p.name];
-          const availableUnits = p.units.includes(unit) ? p.units : [...p.units, unit];
-          const quantities = quantityOptions(p);
-          if (selected && !quantities.includes(selected.quantity))
-            quantities.push(selected.quantity);
-          quantities.sort((a, b) => a - b);
-          return `<article class="product"><div class="product-details"><div class="product-name">${p.name}</div><label class="product-unit">Unit <select aria-label="Unit for ${p.name}" data-catalogue-unit="${p.name}">${availableUnits.map((option) => `<option value="${escapeHtml(option)}" ${option === unit ? "selected" : ""}>${escapeHtml(option)}</option>`).join("")}</select></label>${selected ? `<div class="product-added">In order: ${selected.quantity} ${escapeHtml(selected.unit)}</div>` : ""}</div><div class="product-actions"><label class="quantity-picker">Quantity <select aria-label="Quantity for ${p.name}" data-catalogue-quantity="${p.name}"><option value="" ${selected ? "" : "selected"} disabled>Select</option>${quantities.map((quantity) => `<option value="${quantity}" ${selected?.quantity === quantity ? "selected" : ""}>${quantity}</option>`).join("")}</select></label></div></article>`;
-        }).join("")}</div></section>`,
+        `<section class="section"><div class="section-head"><h2>${cat}</h2><span>${items.length} products</span></div><div class="grid">${items
+          .map((p) => {
+            const unit = catalogueUnits[p.name] || p.units[0];
+            const selected = cart[p.name];
+            const availableUnits = p.units.includes(unit)
+              ? p.units
+              : [...p.units, unit];
+            const quantities = quantityOptions(p);
+            if (selected && !quantities.includes(selected.quantity))
+              quantities.push(selected.quantity);
+            quantities.sort((a, b) => a - b);
+            return `<article class="product"><div class="product-details"><div class="product-name">${p.name}</div><label class="product-unit">Unit <select aria-label="Unit for ${p.name}" data-catalogue-unit="${p.name}">${availableUnits.map((option) => `<option value="${escapeHtml(option)}" ${option === unit ? "selected" : ""}>${escapeHtml(option)}</option>`).join("")}</select></label>${selected ? `<div class="product-added">In order: ${selected.quantity} ${escapeHtml(selected.unit)}</div>` : ""}</div><div class="product-actions"><label class="quantity-picker">Quantity <select aria-label="Quantity for ${p.name}" data-catalogue-quantity="${p.name}"><option value="" ${selected ? "" : "selected"} disabled>Select</option>${quantities.map((quantity) => `<option value="${quantity}" ${selected?.quantity === quantity ? "selected" : ""}>${quantity}</option>`).join("")}</select></label></div></article>`;
+          })
+          .join("")}</div></section>`,
     )
     .join("");
   document.querySelectorAll("[data-catalogue-unit]").forEach(
@@ -150,8 +158,12 @@ function renderCart() {
       '<div class="cart-empty"><b>Your order is empty</b>Add products from the inventory to get started.</div>';
     return;
   }
-  $("cartContents").innerHTML =
-    `<div class="cart-list">${entries.map((p) => { const step = quantityStep(p); return `<div class="cart-item"><div><div class="ci-name">${p.name}</div><div class="ci-cat">${p.category} · add in ${step}s</div></div><div class="qty"><button data-action="minus" data-name="${p.name}" aria-label="Remove ${step} from ${p.name}">−${step}</button><label class="qty-field">Qty<input aria-label="Quantity for ${p.name}" type="number" min="0.1" step="0.1" value="${cart[p.name].quantity}" data-qty="${p.name}"></label><label class="qty-field">Unit<input class="unit-input" aria-label="Unit for ${p.name}" type="text" value="${escapeHtml(cart[p.name].unit)}" data-unit="${p.name}"></label><button data-action="plus" data-name="${p.name}" aria-label="Add ${step} to ${p.name}">+${step}</button><button class="remove" title="Remove" data-action="remove" data-name="${p.name}">×</button></div></div>`; }).join("")}</div>`;
+  $("cartContents").innerHTML = `<div class="cart-list">${entries
+    .map((p) => {
+      const step = quantityStep(p);
+      return `<div class="cart-item"><div><div class="ci-name">${p.name}</div><div class="ci-cat">${p.category} · add in ${step}s</div></div><div class="qty"><button data-action="minus" data-name="${p.name}" aria-label="Remove ${step} from ${p.name}">−${step}</button><label class="qty-field">Qty<input aria-label="Quantity for ${p.name}" type="number" min="0.1" step="0.1" value="${cart[p.name].quantity}" data-qty="${p.name}"></label><label class="qty-field">Unit<input class="unit-input" aria-label="Unit for ${p.name}" type="text" value="${escapeHtml(cart[p.name].unit)}" data-unit="${p.name}"></label><button data-action="plus" data-name="${p.name}" aria-label="Add ${step} to ${p.name}">+${step}</button><button class="remove" title="Remove" data-action="remove" data-name="${p.name}">×</button></div></div>`;
+    })
+    .join("")}</div>`;
   document.querySelectorAll("[data-action]").forEach(
     (b) =>
       (b.onclick = () => {

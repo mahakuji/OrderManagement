@@ -43,72 +43,74 @@
         <div class="branch-grid" id="branchGrid"></div>
       </section>
       <div class="app-view" id="appView" hidden>
-      <button class="back-branches" id="backBranches" type="button">← Change branch</button>
-      <div class="intro">
-        <div>
-          <div class="eyebrow">Procurement made simple</div>
-          <h1 id="catalogueTitle">What do you need today?</h1>
-          <p>
-            Browse the inventory, add quantities and send your order directly on
-            WhatsApp.
-          </p>
+        <button class="back-branches" id="backBranches" type="button">
+          ← Change branch
+        </button>
+        <div class="intro">
+          <div>
+            <div class="eyebrow">Procurement made simple</div>
+            <h1 id="catalogueTitle">What do you need today?</h1>
+            <p>
+              Browse the inventory, add quantities and send your order directly
+              on WhatsApp.
+            </p>
+          </div>
         </div>
-      </div>
-      <div class="layout">
-        <section>
-          <div class="toolbar">
-            <div class="search">
-              <input
-                id="search"
-                type="search"
-                placeholder="Search inventory..."
-                autocomplete="off"
+        <div class="layout">
+          <section>
+            <div class="toolbar">
+              <div class="search">
+                <input
+                  id="search"
+                  type="search"
+                  placeholder="Search inventory..."
+                  autocomplete="off"
+                />
+              </div>
+              <div class="count" id="productCount"></div>
+            </div>
+            <nav class="categories" id="categories"></nav>
+            <div id="catalogue"></div>
+          </section>
+          <aside class="cart" id="cartPanel">
+            <div class="cart-title">
+              <h2>Order summary</h2>
+              <span class="vendor-tag" id="cartBadge">0 items</span>
+            </div>
+            <div class="cart-sub">Your selected items will appear here.</div>
+            <div id="cartContents">
+              <div class="cart-empty">
+                <b>Your order is empty</b>Add products from the inventory to get
+                started.
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="field">
+              <label for="buyer">Your name / restaurant</label
+              ><input id="buyer" placeholder="e.g. Rahul / ABC Restaurant" />
+            </div>
+            <div class="field">
+              <label for="notes">Additional note (optional)</label
+              ><input
+                id="notes"
+                placeholder="Delivery timing, special instructions..."
               />
             </div>
-            <div class="count" id="productCount"></div>
-          </div>
-          <nav class="categories" id="categories"></nav>
-          <div id="catalogue"></div>
-        </section>
-        <aside class="cart" id="cartPanel">
-          <div class="cart-title">
-            <h2>Order summary</h2>
-            <span class="vendor-tag" id="cartBadge">0 items</span>
-          </div>
-          <div class="cart-sub">Your selected items will appear here.</div>
-          <div id="cartContents">
-            <div class="cart-empty">
-              <b>Your order is empty</b>Add products from the inventory to get
-              started.
+            <button class="share-order" id="sendOrder" disabled>
+              <span>↗</span> Copy & share order
+            </button>
+            <p class="hint">
+              Your order is copied to the clipboard. Paste it into any WhatsApp
+              or text-message conversation. On supported devices, a share sheet
+              also opens automatically.
+            </p>
+            <div class="notice">
+              Choose the listed unit and quantity before adding. Balaji Viman
+              Nagar quantities follow the inventory sheet ranges; you can still
+              type a different quantity or unit in the order list.
             </div>
-          </div>
-          <div class="divider"></div>
-          <div class="field">
-            <label for="buyer">Your name / restaurant</label
-            ><input id="buyer" placeholder="e.g. Rahul / ABC Restaurant" />
-          </div>
-          <div class="field">
-            <label for="notes">Additional note (optional)</label
-            ><input
-              id="notes"
-              placeholder="Delivery timing, special instructions..."
-            />
-          </div>
-          <button class="share-order" id="sendOrder" disabled>
-            <span>↗</span> Copy & share order
-          </button>
-          <p class="hint">
-            Your order is copied to the clipboard. Paste it into any WhatsApp or
-            text-message conversation. On supported devices, a share sheet also
-            opens automatically.
-          </p>
-          <div class="notice">
-            Choose the listed unit and quantity before adding. Balaji Viman
-            Nagar quantities follow the inventory sheet ranges; you can still
-            type a different quantity or unit in the order list.
-          </div>
-        </aside>
-      </div>
+          </aside>
+        </div>
       </div>
     </main>
     <script src="inventory/balaji-viman-nagar.js"></script>
